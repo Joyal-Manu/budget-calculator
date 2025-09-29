@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Calculator</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    body { background: #91f7c9; }
+    .card { border-radius: 15px; box-shadow: 0px 2px 8px rgba(0,0,0,0.1); }
+    #pieChartContainer { width: 250px; height: 250px; margin: auto; }
+    #pieChart { width: 100% !important; height: 100% !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <nav class="navbar navbar-light  px-4" style="background-color: #027b44;">
+    <h4 class="text-white mb-0" id="wel">Welcome User</h4>
+    <button onclick="logout()" class="btn btn-dark fw-bold">Logout</button>
+  </nav>
+  <div>
+    <h1 style="font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif; margin-left: 830px;"> <span>S</span>mart  <span>W</span>allet</h1>
+  </div>
+
+  <div class="container mt-4">
+
+    <!-- Summary Cards -->
+    <div class="row g-4 text-center;">
+      <div class="col-md-2" style="margin-left: 220px;">
+        <div class=" p-3 " style="background-color: rgba(226, 123, 50, 0.737); border-radius: 15px;">
+          <h5 class="fw-bold">Total Balance</h5>
+          <h3 id="balanceDisplay">Rs 0/-</h3>
+        </div>
+      </div>
+      <div class="col-md-2" style="margin-left: 440px;">
+        <div class="p-3" style="background-color: rgba(150, 150, 209, 0.597); border-radius: 15px;">
+          <h5 class="fw-bold">Total Expense</h5>
+          <h3 id="expenseDisplay">Rs 0/-</h3>
+          
+        </div>
+      </div>
+    </div>
+     <hr style="color: rgb(0, 0, 0); border-bottom: rgb(0, 0, 0) 2px solid; ">
+
+    <!-- Forms -->
+    <div class="row g-4 mt-4">
+      <div class="col-md-6">
+        <div class="p-3">
+          <h5 class="text-success fw-bold" style="margin-left: 250px;">Add Income</h5>
+          <hr style="color: rgb(0, 0, 0); border-bottom: rgb(0, 0, 0) 2px solid; "><br>
+          <form id="incomeForm">
+            <input id="incomeType" type="text" class="form-control my-2" placeholder="Enter Income Type" style="border-radius: 15px;">
+            <input id="incomeAmt" type="number" class="form-control my-2" placeholder="Enter Amount" style="border-radius: 15px;">
+            <button onclick="addIncome(event)" class="btn btn-success w-100 fw-bold" style="border-radius: 15px;">Add Income</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class=" p-3">
+          <h5 class="text-success fw-bold" style="margin-left: 230px;">Add Expense</h5>
+          <hr style="color: rgb(0, 0, 0); border-bottom: rgb(0, 0, 0) 2px solid; "><br>
+          <form id="expenseForm">
+            <input id="expenseType" type="text" class="form-control my-2" placeholder="Enter Expense Type" style="border-radius: 15px;">
+            <input id="expenseAmt" type="number" class="form-control my-2" placeholder="Enter Amount" style="border-radius: 15px;">
+            <button onclick="addExpense(event)" class="btn btn-info w-100 fw-bold" style="border-radius: 15px;">Add Expense</button>
+          </form>
+        </div>
+      </div>
+    </div>
+<hr style="color: rgb(0, 0, 0); border-bottom: rgb(0, 0, 0) 2px solid; "><br><br><br>
+    <!-- Income & Expense Details -->
+     <h2 class="fw-bold" style="margin-left: 420px;">Income And Expense Details</h2>
+     <hr style="color: rgb(0, 0, 0); border-bottom: rgb(0, 0, 0) 2px solid; ">
+    <div class="row g-4 mt-4">
+      <div class="col-md-6">
+        <div class=" p-3">
+          <h5 class="text-primary fw-bold" style="margin-left: 230px;">Income History</h5>
+          <table class="table table-bordered">
+            <thead class="table-success">
+              <tr><th>Type</th><th>Amount</th><th>Balance</th><th>Date&Time</th></tr>
+            </thead>
+            <tbody id="incomeDetails"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class=" p-3">
+          <h5 class="text-primary fw-bold" style="margin-left: 220px;">Expense History</h5>
+          <table class="table table-bordered">
+            <thead class="table-danger">
+              <tr><th>Type</th><th>Amount</th><th>Balance</th><th>Date&Time</th></tr>
+            </thead>
+            <tbody id="expenseDetails"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="card p-3 mt-4 text-center fw-bold" style="background-color: #c5f5df;">
+      <h5 class="fw-bold">Expense Pie-Chart</h5>
+      <button onclick="displayChart()" class="btn btn-primary w-25 mb-3 fw-bold" style="margin-left: 470px;">Show Pie-Chart</button>
+      <div id="pieChartContainer">
+        <canvas id="pieChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Clear Button -->
+    <div class="text-center mt-4">
+      <button onclick="clearAll()" class="btn btn-warning fw-bold">Clear All</button>
+      <br>
+    </div>
+
+  </div>
+   <br><br>
+
+<script>
+let loggedKey = localStorage.getItem("loggedkey");
+if(!loggedKey){ window.location = "index.html"; }
+document.getElementById("wel").innerText = "Welcome " + loggedKey;
+
+// Initialize user data
+let userData = JSON.parse(localStorage.getItem(loggedKey)) || {};
+userData.income = userData.income || 0;
+userData.expense = userData.expense || 0;
+userData.incomeArray = userData.incomeArray || [];
+userData.expenseArray = userData.expenseArray || [];
+localStorage.setItem(loggedKey, JSON.stringify(userData));
+
+// Display summary
+function displaySummary() {
+  let user = JSON.parse(localStorage.getItem(loggedKey));
+  let balance = user.income - user.expense;
+  document.getElementById("balanceDisplay").innerText = `Rs ${balance}/-`;
+  document.getElementById("expenseDisplay").innerText = `Rs ${user.expense}/-`;
+}
+
+// Display income history
+function displayIncome() {
+  let user = JSON.parse(localStorage.getItem(loggedKey));
+  let tbody = document.getElementById("incomeDetails");
+  tbody.innerHTML = "";
+  user.incomeArray.forEach(item => {
+    tbody.innerHTML += `<tr>
+      <td>${item.type}</td>
+      <td>+${item.amt}</td>
+      <td>${item.balance}</td>
+      <td>${item.date}</td>
+    </tr>`;
+  });
+}
+
+// Display expense history
+function displayExpense() {
+  let user = JSON.parse(localStorage.getItem(loggedKey));
+  let tbody = document.getElementById("expenseDetails");
+  tbody.innerHTML = "";
+  user.expenseArray.forEach(item => {
+    tbody.innerHTML += `<tr>
+      <td>${item.type}</td>
+      <td>-${item.amt}</td>
+      <td>${item.balance}</td>
+      <td>${item.date}</td>
+    </tr>`;
+  });
+}
+
+// Add income
+function addIncome(event){
+  event.preventDefault();
+  let type = document.getElementById("incomeType").value;
+  let amt = parseFloat(document.getElementById("incomeAmt").value);
+  if(!type || !amt){ alert("Enter all fields"); return; }
+
+  let user = JSON.parse(localStorage.getItem(loggedKey));
+  user.income += amt;
+  let balance = user.income - user.expense;
+  let now = new Date();
+  let date = `${now.toLocaleDateString()} ${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
+  
+  user.incomeArray.push({type:type, amt:amt, balance:balance, date:date});
+  localStorage.setItem(loggedKey, JSON.stringify(user));
+
+  displaySummary();
+  displayIncome();
+  document.getElementById("incomeForm").reset();
+  alert("Income Added Successfully");
+}
+
+// Add expense
+function addExpense(event){
+  event.preventDefault();
+  let type = document.getElementById("expenseType").value;
+  let amt = parseFloat(document.getElementById("expenseAmt").value);
+  if(!type || !amt){ alert("Enter all Details"); return; }
+
+  let user = JSON.parse(localStorage.getItem(loggedKey));
+  let balance = user.income - user.expense;
+  if(amt > balance){ alert("Insufficient Balance"); return; }
+
+  user.expense += amt;
+  balance = user.income - user.expense;
+  let now = new Date();
+  let date = `${now.toLocaleDateString()} ${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`;
+
+  user.expenseArray.push({type:type, amt:amt, balance:balance, date:date});
+  localStorage.setItem(loggedKey, JSON.stringify(user));
+
+  displaySummary();
+  displayExpense();
+  document.getElementById("expenseForm").reset();
+  alert("Expense Added Successfully");
+}
+
+// Clear all
+function clearAll(){
+  if(confirm("Are you sure to clear all data?")){
+    let user = JSON.parse(localStorage.getItem(loggedKey));
+    user.income = 0;
+    user.expense = 0;
+    user.incomeArray = [];
+    user.expenseArray = [];
+    localStorage.setItem(loggedKey, JSON.stringify(user));
+    displaySummary();
+    displayIncome();
+    displayExpense();
+    alert("All Data Cleared Successfully");
+  }
+}
+
+// Pie chart
+function generateColors(num){
+  let colors = [];
+  for(let i=0; i<num; i++){
+    colors.push(`hsl(${i*(360/num)},70%,50%)`);
+  }
+  return colors;
+}
+
+let pieChartInstance = null;
+function displayChart(){
+  let user = JSON.parse(localStorage.getItem(loggedKey));
+  let labels = user.expenseArray.map(e=>e.type);
+  let data = user.expenseArray.map(e=>e.amt);
+  let balance = user.income - user.expense;
+  labels.push("Remaining Balance");
+  data.push(balance);
+  
+  const ctx = document.getElementById("pieChart").getContext("2d");
+
+  // Destroy previous chart if exists
+  if(pieChartInstance) pieChartInstance.destroy();
+
+  pieChartInstance = new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: labels,
+      datasets:[{data:data, backgroundColor: generateColors(labels.length)}]
+    },
+    options: {
+      responsive: false,
+      maintainAspectRatio: false
+    }
+  });
+}
+
+// Logout
+function logout(){
+  localStorage.removeItem("loggedkey");
+  window.location = "index.html";
+}
+
+// Initialize
+displaySummary();
+displayIncome();
+displayExpense();
+</script>
+
+</body>
+</html>
